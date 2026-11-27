@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'custom_auth.apps.CustomAuthConfig',
     'eTelegram.apps.EtelegramConfig',
     'social.apps.SocialConfig',
+    'chat.apps.ChatConfig',
 ]
 
 MIDDLEWARE = [
