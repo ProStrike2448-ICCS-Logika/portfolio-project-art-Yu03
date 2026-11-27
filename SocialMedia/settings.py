@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'eTelegram.apps.EtelegramConfig',
     'social.apps.SocialConfig',
     'chat.apps.ChatConfig',
+    'notifications.apps.NotificationsConfig',
 ]
 
 MIDDLEWARE = [
