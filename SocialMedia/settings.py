@@ -37,7 +37,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'eTelegram.apps.ETelegramConfig',
+    'custom_auth.apps.CustomAuthConfig',
+    'eTelegram.apps.EtelegramConfig',
     
 ]
 
