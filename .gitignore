@@ -1,0 +1,13 @@
+.venv/
+__pecache__/
+.vscode/
+.idea/
+
+
+*.db
+*.sqlite3
+
+.DS_Store
+_MACOSX/
+
+*.zip
