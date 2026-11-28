@@ -22,7 +22,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('eTelegram.urls', namespace='eTelegram')),
+    path('', include('custom_auth.urls')),
+    path('eTelegram/', include('eTelegram.urls')),
 ]
 
 if settings.DEBUG:
