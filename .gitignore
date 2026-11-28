@@ -1,5 +1,4 @@
 .venv/
-__pycache__/
 .vscode/
 .idea/
 
@@ -11,3 +10,5 @@ __pycache__/
 _MACOSX/
 
 *.zip
+__pycache__/
+*.py[cod]
