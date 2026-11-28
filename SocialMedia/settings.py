@@ -39,7 +39,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'custom_auth.apps.CustomAuthConfig',
     'eTelegram.apps.EtelegramConfig',
-    
+    'social.apps.SocialConfig',
+    'chat.apps.ChatConfig',
+    'notifications.apps.NotificationsConfig',
 ]
 
 MIDDLEWARE = [
