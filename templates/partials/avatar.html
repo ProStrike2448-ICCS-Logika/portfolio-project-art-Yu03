@@ -1,0 +1,5 @@
+{% if user_obj.avatar %}
+  <img src="{{ user_obj.avatar.url }}" class="rounded-circle" style="width:{{ size }}px;height:{{ size }}px;object-fit:cover" alt="">
+{% else %}
+  <span class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center" style="width:{{ size }}px;height:{{ size }}px">{{ user_obj.username|first|upper }}</span>
+{% endif %}

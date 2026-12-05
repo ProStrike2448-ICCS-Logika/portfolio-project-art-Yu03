@@ -1,0 +1,138 @@
+{% extends "../base.html" %}
+{% block title %}Публікація · ETelegram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+  <article class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="d-flex justify-content-between small text-muted mb-2">
+        <span>
+          <a href="{% url 'profile' post.author.username %}" class="fw-bold text-decoration-none">{{ post.author.username }}</a>
+          {% if post.group %}· у групі <a href="{% url 'social:group_detail' post.group.pk %}">{{ post.group.name }}</a>{% endif %}
+        </span>
+        <span>{{ post.created_at|date:"d.m.Y H:i" }}</span>
+      </div>
+
+      {% if post.text %}<p>{{ post.text|linebreaksbr }}</p>{% endif %}
+      {% if post.link %}<p><a href="{{ post.link }}" target="_blank" rel="noopener noreferrer">{{ post.link }}</a></p>{% endif %}
+      {% for m in post.media.all %}
+        {% if m.kind == "photo" %}
+          <img src="{{ m.file.url }}" class="img-fluid rounded mb-2" alt="">
+        {% else %}
+          <video src="{{ m.file.url }}" class="w-100 rounded mb-2" controls></video>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="card-footer bg-white d-flex flex-wrap gap-3 align-items-center small">
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'social:post_like' post.pk %}">{% csrf_token %}
+          <button class="btn btn-sm btn-link text-decoration-none p-0">{% if liked %}❤️{% else %}🤍{% endif %} {{ likes_count }}</button></form>
+      {% else %}
+        <span>🤍 {{ likes_count }}</span>
+      {% endif %}
+      <span>🔁 {{ shares_count }}</span>
+
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'social:post_share' post.pk %}" class="d-flex gap-2 ms-auto">{% csrf_token %}
+          <input type="text" name="comment" maxlength="300" placeholder="Поділитися з коментарем...">
+          <button class="btn btn-outline-primary btn-sm">Поділитися</button>
+        </form>
+      {% endif %}
+      {% if can_delete %}
+        <form method="post" action="{% url 'social:post_delete' post.pk %}" onsubmit="return confirm('Видалити публікацію?')">{% csrf_token %}
+          <button class="btn btn-outline-danger btn-sm">Видалити</button></form>
+      {% endif %}
+    </div>
+  </article>
+
+  <!-- Коментарі -->
+  <h2 class="h5">Коментарі</h2>
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'social:comment_add' post.pk %}" class="mb-3">{% csrf_token %}
+      {{ comment_form.text }}
+      <button class="btn btn-primary btn-sm mt-2">Надіслати</button>
+    </form>
+  {% else %}
+    <p class="text-muted"><a href="{% url 'login' %}">Увійдіть</a>, щоб коментувати.</p>
+  {% endif %}
+
+  {% for c in comments %}
+    <div class="card mb-2" id="comment-{{ c.pk }}">
+      <div class="card-body py-2">
+        <div class="d-flex justify-content-between small text-muted">
+          <a href="{% url 'profile' c.author.username %}" class="fw-bold text-decoration-none">{{ c.author.username }}</a>
+          <span>{{ c.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        <div>{{ c.text|linebreaksbr }}</div>
+        <div class="d-flex gap-3 small mt-1">
+          {% if user.is_authenticated %}
+            <details>
+              <summary class="text-primary" style="cursor:pointer">Відповісти</summary>
+              <form method="post" action="{% url 'social:comment_add' post.pk %}" class="mt-2">{% csrf_token %}
+                <input type="hidden" name="parent" value="{{ c.pk }}">
+                <textarea name="text" rows="2"></textarea>
+                <button class="btn btn-primary btn-sm mt-1">Відповісти</button>
+              </form>
+            </details>
+          {% endif %}
+          {% if user == c.author or can_delete %}
+            <form method="post" action="{% url 'social:comment_delete' c.pk %}">{% csrf_token %}
+              <button class="btn btn-link btn-sm text-danger p-0">Видалити</button></form>
+          {% endif %}
+        </div>
+
+        {% for r in c.replies.all %}
+          <div class="border-start ps-3 mt-2" id="comment-{{ r.pk }}">
+            <div class="d-flex justify-content-between small text-muted">
+              <a href="{% url 'profile' r.author.username %}" class="fw-bold text-decoration-none">{{ r.author.username }}</a>
+              <span>{{ r.created_at|date:"d.m.Y H:i" }}</span>
+            </div>
+            <div>{{ r.text|linebreaksbr }}</div>
+            {% if user == r.author or can_delete %}
+              <form method="post" action="{% url 'social:comment_delete' r.pk %}">{% csrf_token %}
+                <button class="btn btn-link btn-sm text-danger p-0">Видалити</button></form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Коментарів поки немає.</p>
+  {% endfor %}
+
+  <!-- Відгуки -->
+  <h2 class="h5 mt-4">
+    Відгуки
+    {% if avg_rating %}<span class="badge text-bg-warning">★ {{ avg_rating|floatformat:1 }}</span>{% endif %}
+  </h2>
+
+  {% if user.is_authenticated and user != post.author %}
+    <form method="post" action="{% url 'social:review_post' post.pk %}" class="card card-body mb-3">{% csrf_token %}
+      {% include "partials/form_fields.html" with form=review_form %}
+      <button class="btn btn-outline-primary btn-sm align-self-start">Зберегти відгук</button>
+    </form>
+  {% endif %}
+
+  {% for r in reviews %}
+    <div class="card mb-2">
+      <div class="card-body py-2 d-flex justify-content-between">
+        <div>
+          <strong>{{ r.author.username }}</strong> <span class="text-warning">{{ r.rating }}★</span>
+          {% if r.text %}<div>{{ r.text|linebreaksbr }}</div>{% endif %}
+        </div>
+        {% if user == r.author or user.is_site_admin %}
+          <form method="post" action="{% url 'social:review_delete' r.pk %}">{% csrf_token %}
+            <button class="btn btn-link btn-sm text-danger">Видалити</button></form>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Відгуків поки немає.</p>
+  {% endfor %}
+
+</div>
+</div>
+{% endblock %}

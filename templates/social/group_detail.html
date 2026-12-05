@@ -1,0 +1,81 @@
+{% extends "../base.html" %}
+{% block title %}{{ group.name }} · ETelegram{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-3 align-items-start">
+      <div class="flex-grow-1">
+        <h1 class="h4 mb-1">{{ group.name }}</h1>
+        <div class="small text-muted mb-2">
+          Власник: <a href="{% url 'profile' group.owner.username %}">{{ group.owner.username }}</a>
+          · <a href="{% url 'social:group_members' group.pk %}">👥 {{ members_count }} учасників</a>
+          {% if avg_rating %}· <span class="text-warning">★ {{ avg_rating|floatformat:1 }}</span>{% endif %}
+        </div>
+        {% if group.description %}<p class="mb-0">{{ group.description|linebreaksbr }}</p>{% endif %}
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if user.is_authenticated %}
+          {% if is_banned %}
+            <span class="badge text-bg-danger">Вас заблоковано</span>
+          {% elif is_member %}
+            <a href="{% url 'social:post_create_in_group' group.pk %}" class="btn btn-primary btn-sm">Нова публікація</a>
+            {% if user != group.owner %}
+              <form method="post" action="{% url 'social:group_leave' group.pk %}">{% csrf_token %}
+                <button class="btn btn-outline-secondary btn-sm">Покинути</button></form>
+            {% endif %}
+          {% else %}
+            <form method="post" action="{% url 'social:group_join' group.pk %}">{% csrf_token %}
+              <button class="btn btn-success btn-sm">Приєднатися</button></form>
+          {% endif %}
+          {% if is_admin %}
+            <a href="{% url 'social:group_edit' group.pk %}" class="btn btn-outline-primary btn-sm">Редагувати</a>
+          {% endif %}
+          {% if user == group.owner or user.is_site_admin %}
+            <form method="post" action="{% url 'social:group_delete' group.pk %}" onsubmit="return confirm('Видалити групу разом з усіма публікаціями?')">{% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm">Видалити групу</button></form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Публікації групи</h2>
+{% for post in posts %}
+  {% include "home/_post_card.html" %}
+{% empty %}
+  <p class="text-muted">У групі поки немає публікацій.</p>
+{% endfor %}
+{% include "partials/pagination.html" with page=posts %}
+
+<h2 class="h5 mt-4">
+  Відгуки
+  {% if avg_rating %}<span class="badge text-bg-warning">★ {{ avg_rating|floatformat:1 }}</span>{% endif %}
+</h2>
+
+{% if user.is_authenticated and user != group.owner %}
+  <form method="post" action="{% url 'social:review_group' group.pk %}" class="card card-body mb-3">{% csrf_token %}
+    {% include "partials/form_fields.html" with form=review_form %}
+    <button class="btn btn-outline-primary btn-sm align-self-start">Зберегти відгук</button>
+  </form>
+{% endif %}
+
+{% for r in reviews %}
+  <div class="card mb-2">
+    <div class="card-body py-2 d-flex justify-content-between">
+      <div>
+        <strong>{{ r.author.username }}</strong> <span class="text-warning">{{ r.rating }}★</span>
+        {% if r.text %}<div>{{ r.text|linebreaksbr }}</div>{% endif %}
+      </div>
+      {% if user == r.author or user.is_site_admin %}
+        <form method="post" action="{% url 'social:review_delete' r.pk %}">{% csrf_token %}
+          <button class="btn btn-link btn-sm text-danger">Видалити</button></form>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <p class="text-muted">Відгуків поки немає.</p>
+{% endfor %}
+{% endblock %}

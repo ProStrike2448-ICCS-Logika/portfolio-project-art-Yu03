@@ -1,0 +1,54 @@
+{% extends "../base.html" %}
+{% block title %}Друзі · ETelegram{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-4">Друзі</h1>
+
+{% if incoming %}
+  <h2 class="h6 text-muted">Вхідні запити</h2>
+  <div class="list-group mb-4">
+    {% for fr in incoming %}
+      <div class="list-group-item d-flex align-items-center gap-3">
+        {% include "partials/avatar.html" with user_obj=fr.from_user size=40 %}
+        <a href="{% url 'profile' fr.from_user.username %}" class="flex-grow-1 text-decoration-none">{{ fr.from_user.username }}</a>
+        <form method="post" action="{% url 'friend_accept' fr.pk %}">{% csrf_token %}
+          <button class="btn btn-success btn-sm">Прийняти</button></form>
+        <form method="post" action="{% url 'friend_delete' fr.pk %}">{% csrf_token %}
+          <button class="btn btn-outline-danger btn-sm">Відхилити</button></form>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if outgoing %}
+  <h2 class="h6 text-muted">Надіслані запити</h2>
+  <div class="list-group mb-4">
+    {% for fr in outgoing %}
+      <div class="list-group-item d-flex align-items-center gap-3">
+        {% include "partials/avatar.html" with user_obj=fr.to_user size=40 %}
+        <a href="{% url 'profile' fr.to_user.username %}" class="flex-grow-1 text-decoration-none">{{ fr.to_user.username }}</a>
+        <form method="post" action="{% url 'friend_delete' fr.pk %}">{% csrf_token %}
+          <button class="btn btn-outline-secondary btn-sm">Скасувати</button></form>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<h2 class="h6 text-muted">Мої друзі</h2>
+<div class="list-group">
+  {% for fr, person in friends %}
+    <div class="list-group-item d-flex align-items-center gap-3">
+      {% include "partials/avatar.html" with user_obj=person size=40 %}
+      <a href="{% url 'profile' person.username %}" class="flex-grow-1 text-decoration-none">{{ person.username }}</a>
+      <form method="post" action="{% url 'chat:start_private' person.username %}">{% csrf_token %}
+        <button class="btn btn-outline-primary btn-sm">Написати</button></form>
+      <form method="post" action="{% url 'friend_delete' fr.pk %}" onsubmit="return confirm('Видалити з друзів?')">{% csrf_token %}
+        <button class="btn btn-outline-danger btn-sm">Видалити</button></form>
+    </div>
+  {% empty %}
+    <div class="list-group-item text-muted">
+      Друзів поки немає. <a href="{% url 'user_list' %}">Знайти людей</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

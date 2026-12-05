@@ -1,0 +1,31 @@
+{% extends "../base.html" %}
+{% block title %}Чати · ETelegram{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Чати</h1>
+  <a href="{% url 'chat:group_create' %}" class="btn btn-primary btn-sm">Новий груповий чат</a>
+</div>
+
+<div class="list-group">
+  {% for item in items %}
+    <a href="{% url 'chat:detail' item.chat.pk %}" class="list-group-item list-group-item-action">
+      <div class="d-flex justify-content-between">
+        <strong>{{ item.title }}{% if item.chat.kind == "group" %} <span class="badge text-bg-secondary">група</span>{% endif %}</strong>
+        {% if item.unread %}<span class="badge text-bg-primary rounded-pill">{{ item.unread }}</span>{% endif %}
+      </div>
+      {% if item.last_message %}
+        <div class="small text-muted text-truncate">
+          {{ item.last_message.sender.username }}: {{ item.last_message.text|default:"📎 файл" }}
+        </div>
+      {% else %}
+        <div class="small text-muted">Повідомлень поки немає</div>
+      {% endif %}
+    </a>
+  {% empty %}
+    <div class="list-group-item text-muted">
+      Чатів поки немає. Відкрийте профіль людини й натисніть «Написати».
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

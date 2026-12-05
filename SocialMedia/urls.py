@@ -21,9 +21,12 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include('custom_auth.urls')),
-    path('eTelegram/', include('eTelegram.urls')),
+    path("admin/", admin.site.urls),
+    path("", include("eTelegram.urls")),
+    path("", include("custom_auth.urls")),
+    path("", include("social.urls")),
+    path("chat/", include("chat.urls")),
+    path("notifications/", include("notifications.urls")),
 ]
 
 if settings.DEBUG:

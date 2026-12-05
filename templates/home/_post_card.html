@@ -1,0 +1,33 @@
+<article class="card mb-3 shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between small text-muted mb-2">
+      <span>
+        <a href="{% url 'profile' post.author.username %}" class="fw-bold text-decoration-none">{{ post.author.username }}</a>
+        {% if post.group %}· у групі <a href="{% url 'social:group_detail' post.group.pk %}">{{ post.group.name }}</a>{% endif %}
+      </span>
+      <a href="{% url 'social:post_detail' post.pk %}" class="text-muted text-decoration-none">{{ post.created_at|date:"d.m.Y H:i" }}</a>
+    </div>
+
+    {% if post.text %}<p class="card-text">{{ post.text|linebreaksbr }}</p>{% endif %}
+    {% if post.link %}<p><a href="{{ post.link }}" target="_blank" rel="noopener noreferrer">{{ post.link }}</a></p>{% endif %}
+
+    {% for m in post.media.all %}
+      {% if m.kind == "photo" %}
+        <img src="{{ m.file.url }}" class="img-fluid rounded mb-2" alt="">
+      {% else %}
+        <video src="{{ m.file.url }}" class="w-100 rounded mb-2" controls></video>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="card-footer bg-white small d-flex gap-3 align-items-center">
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'social:post_like' post.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-link text-decoration-none p-0">{% if post.id in liked_ids %}❤️{% else %}🤍{% endif %} {{ post.likes_count }}</button>
+      </form>
+    {% else %}
+      <span>🤍 {{ post.likes_count }}</span>
+    {% endif %}
+    <a href="{% url 'social:post_detail' post.pk %}" class="text-decoration-none">💬 {{ post.comments_count }}</a>
+  </div>
+</article>

@@ -1,0 +1,48 @@
+{% extends "../base.html" %}
+{% block title %}Учасники · {{ group.name }}{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-1">Учасники групи «{{ group.name }}»</h1>
+<p><a href="{% url 'social:group_detail' group.pk %}">← До групи</a></p>
+
+<div class="list-group">
+  {% for m in memberships %}
+    <div class="list-group-item d-flex flex-wrap align-items-center gap-3">
+      {% include "partials/avatar.html" with user_obj=m.user size=40 %}
+      <div class="flex-grow-1">
+        <a href="{% url 'profile' m.user.username %}" class="fw-bold text-decoration-none">{{ m.user.username }}</a>
+        <span class="badge text-bg-secondary">{{ m.get_role_display }}</span>
+        {% if m.user_id == group.owner_id %}<span class="badge text-bg-primary">Власник</span>{% endif %}
+        {% if m.is_banned %}<span class="badge text-bg-danger">Заблоковано</span>{% endif %}
+      </div>
+
+      {% if is_staff and m.user != user and m.user_id != group.owner_id %}
+        {% if is_admin or m.role == "member" %}
+          <div class="d-flex flex-wrap gap-1">
+            {% if m.is_banned %}
+              <form method="post" action="{% url 'social:member_action' group.pk m.user.pk %}">{% csrf_token %}
+                <input type="hidden" name="action" value="unban">
+                <button class="btn btn-outline-success btn-sm">Розблокувати</button></form>
+            {% else %}
+              <form method="post" action="{% url 'social:member_action' group.pk m.user.pk %}">{% csrf_token %}
+                <input type="hidden" name="action" value="ban">
+                <button class="btn btn-outline-warning btn-sm">Заблокувати</button></form>
+            {% endif %}
+            <form method="post" action="{% url 'social:member_action' group.pk m.user.pk %}" onsubmit="return confirm('Видалити учасника?')">{% csrf_token %}
+              <input type="hidden" name="action" value="kick">
+              <button class="btn btn-outline-danger btn-sm">Видалити</button></form>
+            {% if is_admin %}
+              <form method="post" action="{% url 'social:member_action' group.pk m.user.pk %}">{% csrf_token %}
+                <input type="hidden" name="action" value="promote">
+                <button class="btn btn-outline-primary btn-sm">Підвищити</button></form>
+              <form method="post" action="{% url 'social:member_action' group.pk m.user.pk %}">{% csrf_token %}
+                <input type="hidden" name="action" value="demote">
+                <button class="btn btn-outline-secondary btn-sm">Понизити</button></form>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
