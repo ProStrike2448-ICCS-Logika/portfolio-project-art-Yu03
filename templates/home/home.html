@@ -1,5 +1,6 @@
 {% extends "../base.html" %}
 
+
 {% block title %}Головна · ETelegram{% endblock %}
 
 {% block content %}
@@ -14,25 +15,19 @@
 
     <h1 class="h4 mb-3">Стрічка новин</h1>
 
-    {% for post in posts %}
-      {% include "home/_post_card.html" %}
-    {% empty %}
+    <div id="feed">
+      {% include "home/_feed_items.html" %}
+    </div>
+    {% if not posts %}
       <p class="text-muted">Поки що немає публікацій. Додайте друзів або приєднайтесь до груп!</p>
-    {% endfor %}
-
-    {% if is_paginated %}
-      <nav>
-        <ul class="pagination justify-content-center">
-          {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹</a></li>
-          {% endif %}
-          <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
-          {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">›</a></li>
-          {% endif %}
-        </ul>
-      </nav>
     {% endif %}
+
+    {% if page_obj.has_next %}
+      <div class="text-center mb-3">
+        <button type="button" class="btn btn-outline-primary" data-show-more data-target="#feed" data-page="{{ page_obj.number }}">Показати більше</button>
+      </div>
+    {% endif %}
+    <noscript>{% include "partials/pagination.html" with page=page_obj %}</noscript>
   </section>
 
   <aside class="col-lg-4">

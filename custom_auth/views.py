@@ -15,7 +15,6 @@ from .forms import ProfileForm, RegisterForm
 from .models import Follow, Friendship, User
 
 
-
 class RegisterView(CreateView):
     form_class = RegisterForm
     template_name = "users/register.html"
@@ -101,6 +100,16 @@ class UserListView(ListView):
     context_object_name = "people"
     paginate_by = 20
 
+    def get_template_names(self):
+        if self.request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return ["users/_user_items.html"]
+        return super().get_template_names()
+
+    def render_to_response(self, context, **kwargs):
+        response = super().render_to_response(context, **kwargs)
+        response["X-Has-Next"] = "1" if context["page_obj"].has_next() else "0"
+        return response
+
     def get_queryset(self):
         people = User.objects.filter(is_active=True).order_by("username")
         if self.request.user.is_authenticated:
@@ -116,7 +125,6 @@ class UserListView(ListView):
         context = super().get_context_data(**kwargs)
         context["q"] = self.request.GET.get("q", "")
         return context
-
 
 
 
@@ -175,7 +183,6 @@ class FriendAcceptView(LoginRequiredMixin, View):
 
 
 class FriendDeleteView(LoginRequiredMixin, View):
-    
 
     http_method_names = ["post"]
 
@@ -184,7 +191,6 @@ class FriendDeleteView(LoginRequiredMixin, View):
         fr.delete()
         messages.info(request, "Готово.")
         return redirect("friends")
-
 
 
 

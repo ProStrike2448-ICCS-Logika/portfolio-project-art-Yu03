@@ -31,14 +31,16 @@ def is_group_staff(user, group):
 
 
 def can_moderate_post(user, post):
+    """Автор, адмін сайту або (для поста в групі) модератор/адмін групи."""
     if user == post.author or user.is_site_admin:
         return True
     return bool(post.group and is_group_staff(user, post.group))
 
 
-
+# ───────────── Публікації ─────────────
 
 class PostCreateView(LoginRequiredMixin, CreateView):
+    """Пост у профілі або (якщо в URL є group_id) у групі."""
 
     form_class = PostForm
     template_name = "social/post_form.html"
@@ -184,12 +186,23 @@ class PostShareView(LoginRequiredMixin, View):
         return redirect("social:post_detail", pk=pk)
 
 
-
+# ───────────── Групи ─────────────
 
 class GroupListView(ListView):
     template_name = "social/group_list.html"
     context_object_name = "groups"
     paginate_by = 12
+
+    def get_template_names(self):
+        # AJAX-запит («Показати більше») отримує лише картки груп, без всієї сторінки
+        if self.request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return ["social/_group_items.html"]
+        return super().get_template_names()
+
+    def render_to_response(self, context, **kwargs):
+        response = super().render_to_response(context, **kwargs)
+        response["X-Has-Next"] = "1" if context["page_obj"].has_next() else "0"
+        return response
 
     def get_queryset(self):
         groups = Group.objects.annotate(
@@ -218,6 +231,17 @@ class GroupDetailView(DetailView):
     model = Group
     template_name = "social/group_detail.html"
     context_object_name = "group"
+
+    def get_template_names(self):
+        # AJAX-запит («Показати більше») отримує лише картки постів, без всієї сторінки
+        if self.request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return ["home/_feed_items.html"]
+        return super().get_template_names()
+
+    def render_to_response(self, context, **kwargs):
+        response = super().render_to_response(context, **kwargs)
+        response["X-Has-Next"] = "1" if context["posts"].has_next() else "0"
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -339,6 +363,7 @@ class GroupMembersView(DetailView):
 
 
 class MemberActionView(LoginRequiredMixin, View):
+    """POST action = kick | ban | unban | promote | demote."""
 
     http_method_names = ["post"]
 
@@ -354,7 +379,7 @@ class MemberActionView(LoginRequiredMixin, View):
             messages.error(request, "Цю дію не можна виконати над цим учасником.")
             return redirect("social:group_members", pk=group_pk)
 
-    
+        # модератор керує лише звичайними учасниками й не змінює ролі
         if not is_group_admin(request.user, group) and (
             target.role != Role.MEMBER or action in ("promote", "demote")
         ):
@@ -377,7 +402,7 @@ class MemberActionView(LoginRequiredMixin, View):
         return redirect("social:group_members", pk=group_pk)
 
 
-
+# ───────────── Відгуки ─────────────
 
 class ReviewPostView(LoginRequiredMixin, View):
     http_method_names = ["post"]
@@ -412,6 +437,7 @@ class ReviewGroupView(LoginRequiredMixin, View):
 
 
 class ReviewDeleteView(LoginRequiredMixin, View):
+    """Видалити відгук може автор або адміністратор сайту (модерація)."""
 
     http_method_names = ["post"]
 

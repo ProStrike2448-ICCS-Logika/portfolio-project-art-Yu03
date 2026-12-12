@@ -9,10 +9,22 @@ from custom_auth.models import Follow, Friendship, User
 
 
 class IndexView(ListView):
+    
 
     template_name = "home/home.html"
     context_object_name = "posts"
     paginate_by = 10
+
+    def get_template_names(self):
+       
+        if self.request.headers.get("x-requested-with") == "XMLHttpRequest":
+            return ["home/_feed_items.html"]
+        return super().get_template_names()
+
+    def render_to_response(self, context, **kwargs):
+        response = super().render_to_response(context, **kwargs)
+        response["X-Has-Next"] = "1" if context["page_obj"].has_next() else "0"
+        return response
 
     def get_queryset(self):
         posts = (
@@ -24,7 +36,7 @@ class IndexView(ListView):
         if not me.is_authenticated:
             return posts.filter(group__isnull=True)
 
-        # автори, чиї пости показуємо: я, мої друзі і ті, на кого я підписаний
+        
         author_ids = {me.id}
         for f in Friendship.objects.filter(Q(from_user=me) | Q(to_user=me), status=Friendship.Status.ACCEPTED):
             author_ids.update((f.from_user_id, f.to_user_id))

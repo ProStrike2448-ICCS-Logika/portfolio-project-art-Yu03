@@ -1,4 +1,5 @@
 {% extends "../base.html" %}
+
 {% block title %}Люди · ETelegram{% endblock %}
 
 {% block content %}
@@ -9,18 +10,14 @@
   <button class="btn btn-primary">Шукати</button>
 </form>
 
-<div class="list-group mb-3">
-  {% for u in people %}
-    <a href="{% url 'profile' u.username %}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
-      {% include "partials/avatar.html" with user_obj=u size=44 %}
-      <div>
-        <div class="fw-bold">{{ u.get_full_name|default:u.username }}</div>
-        <div class="small text-muted">@{{ u.username }}{% if u.bio %} · {{ u.bio|truncatechars:60 }}{% endif %}</div>
-      </div>
-    </a>
-  {% empty %}
-    <div class="list-group-item text-muted">Нікого не знайдено.</div>
-  {% endfor %}
+<div class="list-group mb-3" id="people-list">
+  {% include "users/_user_items.html" %}
 </div>
-{% include "partials/pagination.html" with page=page_obj %}
+
+{% if page_obj.has_next %}
+  <div class="text-center mb-3">
+    <button type="button" class="btn btn-outline-primary" data-show-more data-target="#people-list" data-page="{{ page_obj.number }}">Показати більше</button>
+  </div>
+{% endif %}
+<noscript>{% include "partials/pagination.html" with page=page_obj %}</noscript>
 {% endblock %}

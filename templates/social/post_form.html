@@ -13,7 +13,7 @@
           {% csrf_token %}
           {% include "partials/form_fields.html" %}
           <button class="btn btn-primary">Опублікувати</button>
-          <a href="{% if group %}{% url 'social:group_detail' group.pk %}{% else %}{% url 'home:index' %}{% endif %}" class="btn btn-link">Скасувати</a>
+          <a href="{% if group %}{% url 'social:group_detail' group.pk %}{% else %}{% url 'eTelegram:index' %}{% endif %}" class="btn btn-link">Скасувати</a>
         </form>
       </div>
     </div>

@@ -14,24 +14,15 @@
   <button class="btn btn-primary">Шукати</button>
 </form>
 
-<div class="row g-3 mb-3">
-  {% for g in groups %}
-    <div class="col-md-6 col-lg-4">
-      <div class="card h-100 shadow-sm">
-        <div class="card-body">
-          <h2 class="h6"><a href="{% url 'social:group_detail' g.pk %}" class="text-decoration-none">{{ g.name }}</a></h2>
-          <p class="small text-muted mb-2">{{ g.description|truncatechars:90 }}</p>
-          <div class="small">
-            👥 {{ g.members_count }}
-            {% if g.avg_rating %}· <span class="text-warning">★ {{ g.avg_rating|floatformat:1 }}</span>{% endif %}
-            {% if g.id in my_group_ids %}<span class="badge text-bg-success ms-1">Ви в групі</span>{% endif %}
-          </div>
-        </div>
-      </div>
-    </div>
-  {% empty %}
-    <p class="text-muted">Груп не знайдено.</p>
-  {% endfor %}
+<div class="row g-3 mb-3" id="group-list">
+  {% include "social/_group_items.html" %}
 </div>
-{% include "partials/pagination.html" with page=page_obj %}
+{% if not groups %}<p class="text-muted">Груп не знайдено.</p>{% endif %}
+
+{% if page_obj.has_next %}
+  <div class="text-center mb-3">
+    <button type="button" class="btn btn-outline-primary" data-show-more data-target="#group-list" data-page="{{ page_obj.number }}">Показати більше</button>
+  </div>
+{% endif %}
+<noscript>{% include "partials/pagination.html" with page=page_obj %}</noscript>
 {% endblock %}

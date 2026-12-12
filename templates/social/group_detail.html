@@ -43,12 +43,17 @@
 </div>
 
 <h2 class="h5 mb-3">Публікації групи</h2>
-{% for post in posts %}
-  {% include "home/_post_card.html" %}
-{% empty %}
-  <p class="text-muted">У групі поки немає публікацій.</p>
-{% endfor %}
-{% include "partials/pagination.html" with page=posts %}
+<div id="group-posts">
+  {% include "home/_feed_items.html" %}
+</div>
+{% if not posts %}<p class="text-muted">У групі поки немає публікацій.</p>{% endif %}
+
+{% if posts.has_next %}
+  <div class="text-center mb-3">
+    <button type="button" class="btn btn-outline-primary" data-show-more data-target="#group-posts" data-page="{{ posts.number }}">Показати більше</button>
+  </div>
+{% endif %}
+<noscript>{% include "partials/pagination.html" with page=posts %}</noscript>
 
 <h2 class="h5 mt-4">
   Відгуки
