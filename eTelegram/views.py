@@ -6,6 +6,7 @@ from django.views.generic import ListView
 
 from social.models import Group, GroupMembership, Like, Post
 from custom_auth.models import Follow, Friendship, User
+from . import models
 
 
 class IndexView(ListView):
@@ -72,3 +73,9 @@ class IndexView(ListView):
             .order_by("-likes_count", "-created_at")[:5]
         )
         return context
+    
+    
+    
+
+    
+    

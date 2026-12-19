@@ -21,14 +21,14 @@ class RegisterView(CreateView):
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect("home:index")
+            return redirect("eTelegram:index")
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         self.object = form.save()
         login(self.request, self.object)
         messages.success(self.request, "Ласкаво просимо до ETelegram!")
-        return redirect("home:index")
+        return redirect("eTelegram:index")
 
 
 class ProfileView(DetailView):
@@ -69,7 +69,7 @@ class ProfileView(DetailView):
         context.update(
             posts=page,
             liked_ids=liked_ids,
-            friendship=friendship,  # None / pending (від кого — friendship.from_user) / accepted
+            friendship=friendship,  
             is_following=is_following,
             friends_count=Friendship.objects.filter(
                 Q(from_user=profile_user) | Q(to_user=profile_user), status=Friendship.Status.ACCEPTED
@@ -137,7 +137,6 @@ class FriendsView(LoginRequiredMixin, TemplateView):
         accepted = Friendship.objects.filter(
             Q(from_user=me) | Q(to_user=me), status=Friendship.Status.ACCEPTED
         ).select_related("from_user", "to_user")
-        # (запис дружби, інша людина) — запис потрібен для кнопки «видалити з друзів»
         context["friends"] = [(f, f.to_user if f.from_user == me else f.from_user) for f in accepted]
         context["incoming"] = Friendship.objects.filter(
             to_user=me, status=Friendship.Status.PENDING

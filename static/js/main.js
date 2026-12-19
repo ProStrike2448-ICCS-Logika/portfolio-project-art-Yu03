@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // 6. Кнопка «вгору»
+  
   var up = document.getElementById("back-to-top");
   if (up) {
     window.addEventListener("scroll", function () {

@@ -6,7 +6,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
 from django.views.generic import CreateView, ListView
-
+from rest_framework import generics
+from . import models, serializers
 from notifications.models import Notification
 
 from .forms import GroupChatForm, MessageForm
@@ -162,3 +163,14 @@ class LeaveChatView(LoginRequiredMixin, View):
             chat.delete()
         messages.info(request, "Ви покинули чат.")
         return redirect("chat:list")
+    
+    
+class MessageListAPI(generics.ListAPIView):
+    queryset = models.Message.objects.all()
+    serializer_class = serializers.MessageSerializer
+    
+    
+class MessageDetailAPI(generics.CreateAPIView):
+    queryset = models.Message.objects.all()
+    serializer_class = serializers.MessageSerializer
+    

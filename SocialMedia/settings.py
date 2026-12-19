@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'social.apps.SocialConfig',
     'chat.apps.ChatConfig',
     'notifications.apps.NotificationsConfig',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
