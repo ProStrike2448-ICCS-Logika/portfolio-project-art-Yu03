@@ -1,4 +1,4 @@
-{% extends "../base.html" %}
+{% extends "base.html" %}
 {% block title %}{{ title }} · ETelegram{% endblock %}
 
 {% block content %}
@@ -25,7 +25,7 @@
     <div class="card-body" style="min-height:300px;max-height:60vh;overflow-y:auto" id="messages">
       {% for m in chat_messages %}
         <div class="d-flex mb-2 {% if m.sender == user %}justify-content-end{% endif %}">
-          <div class="p-2 rounded {% if m.sender == user %}bg-primary text-white{% else %}bg-light border{% endif %}" style="max-width:75%">
+          <div class="p-2 rounded {% if m.sender == user %}bg-primary text-white{% else %}bg-body-secondary border{% endif %}" style="max-width:75%">
             {% if m.sender != user and chat.kind == "group" %}
               <div class="small fw-bold">{{ m.sender.username }}</div>
             {% endif %}
@@ -66,6 +66,6 @@
 {% block extra_js %}
 <script>
   var box = document.getElementById("messages");
-  box.scrollTop = box.scrollHeight; 
+  box.scrollTop = box.scrollHeight;  // прокрутити до останніх повідомлень
 </script>
 {% endblock %}

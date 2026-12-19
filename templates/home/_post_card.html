@@ -19,7 +19,7 @@
       {% endif %}
     {% endfor %}
   </div>
-  <div class="card-footer bg-white small d-flex gap-3 align-items-center">
+  <div class="card-footer bg-body small d-flex gap-3 align-items-center">
     {% if user.is_authenticated %}
       <form method="post" action="{% url 'social:post_like' post.pk %}" class="d-inline js-like-form">
         {% csrf_token %}
