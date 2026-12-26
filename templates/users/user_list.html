@@ -1,0 +1,23 @@
+{% extends "../base.html" %}
+
+{% block title %}Люди · ETelegram{% endblock %}
+
+{% block content %}
+<h1 class="h4 mb-3">Люди</h1>
+
+<form method="get" class="input-group mb-4">
+  <input type="text" name="q" value="{{ q }}" placeholder="Пошук за іменем або логіном">
+  <button class="btn btn-primary">Шукати</button>
+</form>
+
+<div class="list-group mb-3" id="people-list">
+  {% include "users/_user_items.html" %}
+</div>
+
+{% if page_obj.has_next %}
+  <div class="text-center mb-3">
+    <button type="button" class="btn btn-outline-primary" data-show-more data-target="#people-list" data-page="{{ page_obj.number }}">Показати більше</button>
+  </div>
+{% endif %}
+<noscript>{% include "partials/pagination.html" with page=page_obj %}</noscript>
+{% endblock %}

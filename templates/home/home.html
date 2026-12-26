@@ -1,0 +1,76 @@
+{% extends "../base.html" %}
+
+
+{% block title %}Головна · ETelegram{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+  <section class="col-lg-8">
+    {% if not user.is_authenticated %}
+      <div class="alert alert-info">
+        Увійдіть або зареєструйтесь, щоб бачити стрічку друзів і спільнот.
+      </div>
+    {% endif %}
+
+    <h1 class="h4 mb-3">Стрічка новин</h1>
+
+    <div id="feed">
+      {% include "home/_feed_items.html" %}
+    </div>
+    {% if not posts %}
+      <p class="text-muted">Поки що немає публікацій. Додайте друзів або приєднайтесь до груп!</p>
+    {% endif %}
+
+    {% if page_obj.has_next %}
+      <div class="text-center mb-3">
+        <button type="button" class="btn btn-outline-primary" data-show-more data-target="#feed" data-page="{{ page_obj.number }}">Показати більше</button>
+      </div>
+    {% endif %}
+    <noscript>{% include "partials/pagination.html" with page=page_obj %}</noscript>
+  </section>
+
+  <aside class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Популярні користувачі</div>
+      <ul class="list-group list-group-flush">
+        {% for u in popular_users %}
+          <li class="list-group-item d-flex justify-content-between">
+            {{ u.username }} <span class="badge text-bg-secondary">{{ u.followers_count }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Поки порожньо</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">Популярні групи</div>
+      <ul class="list-group list-group-flush">
+        {% for g in popular_groups %}
+          <li class="list-group-item d-flex justify-content-between">
+            {{ g.name }} <span class="badge text-bg-secondary">{{ g.members_count }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Поки порожньо</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Популярне цього тижня</div>
+      <ul class="list-group list-group-flush">
+        {% for p in trending_posts %}
+          <li class="list-group-item small">
+            <strong>{{ p.author.username }}</strong>: {{ p.text|default:"(медіа)"|truncatechars:60 }}
+            <span class="text-muted">❤️ {{ p.likes_count }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Поки порожньо</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+
+</div>
+{% endblock %}

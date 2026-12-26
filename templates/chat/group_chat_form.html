@@ -1,0 +1,21 @@
+{% extends "../base.html" %}
+{% block title %}Новий груповий чат · ETelegram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Новий груповий чат</h1>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <div class="form-text mb-3">Щоб вибрати кількох учасників, утримуйте Ctrl (⌘ на Mac).</div>
+          <button class="btn btn-primary">Створити</button>
+          <a href="{% url 'chat:list' %}" class="btn btn-link">Скасувати</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

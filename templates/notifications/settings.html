@@ -1,0 +1,20 @@
+{% extends "../base.html" %}
+{% block title %}Налаштування сповіщень · ETelegram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Налаштування сповіщень</h1>
+        <form method="post">
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button class="btn btn-primary">Зберегти</button>
+          <a href="{% url 'notifications:list' %}" class="btn btn-link">Назад</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

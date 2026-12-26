@@ -1,0 +1,73 @@
+{% extends "../base.html" %}
+{% block title %}{{ profile_user.username }} · ETelegram{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm mb-4 overflow-hidden">
+  {% if profile_user.cover %}
+    <img src="{{ profile_user.cover.url }}" style="height:180px;object-fit:cover" class="w-100" alt="">
+  {% else %}
+    <div class="bg-primary bg-opacity-25" style="height:180px"></div>
+  {% endif %}
+
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-3 align-items-center">
+      {% include "partials/avatar.html" with user_obj=profile_user size=96 %}
+      <div class="flex-grow-1">
+        <h1 class="h4 mb-0">{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+        <div class="text-muted">@{{ profile_user.username }}</div>
+        {% if profile_user.bio %}<p class="mb-1 mt-2">{{ profile_user.bio }}</p>{% endif %}
+        <div class="small text-muted">
+          Друзів: {{ friends_count }} · Підписників: {{ followers_count }} · Підписок: {{ following_count }}
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        {% if user.is_authenticated %}
+          {% if user == profile_user %}
+            <a href="{% url 'profile_edit' %}" class="btn btn-outline-primary btn-sm">Редагувати профіль</a>
+            <a href="{% url 'social:post_create' %}" class="btn btn-primary btn-sm">Нова публікація</a>
+          {% else %}
+            {% if not friendship %}
+              <form method="post" action="{% url 'friend_request' profile_user.username %}">{% csrf_token %}
+                <button class="btn btn-primary btn-sm">Додати в друзі</button></form>
+            {% elif friendship.status == "pending" %}
+              {% if friendship.from_user == user %}
+                <form method="post" action="{% url 'friend_delete' friendship.pk %}">{% csrf_token %}
+                  <button class="btn btn-outline-secondary btn-sm">Скасувати запит</button></form>
+              {% else %}
+                <form method="post" action="{% url 'friend_accept' friendship.pk %}">{% csrf_token %}
+                  <button class="btn btn-success btn-sm">Прийняти запит</button></form>
+                <form method="post" action="{% url 'friend_delete' friendship.pk %}">{% csrf_token %}
+                  <button class="btn btn-outline-danger btn-sm">Відхилити</button></form>
+              {% endif %}
+            {% else %}
+              <form method="post" action="{% url 'friend_delete' friendship.pk %}"
+                    onsubmit="return confirm('Видалити з друзів?')">{% csrf_token %}
+                <button class="btn btn-outline-danger btn-sm">Видалити з друзів</button></form>
+            {% endif %}
+
+            {% if is_following %}
+              <form method="post" action="{% url 'unfollow' profile_user.username %}">{% csrf_token %}
+                <button class="btn btn-outline-secondary btn-sm">Відписатися</button></form>
+            {% else %}
+              <form method="post" action="{% url 'follow' profile_user.username %}">{% csrf_token %}
+                <button class="btn btn-outline-primary btn-sm">Підписатися</button></form>
+            {% endif %}
+
+            <form method="post" action="{% url 'chat:start_private' profile_user.username %}">{% csrf_token %}
+              <button class="btn btn-outline-primary btn-sm">Написати</button></form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Публікації</h2>
+{% for post in posts %}
+  {% include "home/_post_card.html" %}
+{% empty %}
+  <p class="text-muted">Публікацій поки немає.</p>
+{% endfor %}
+{% include "partials/pagination.html" with page=posts %}
+{% endblock %}

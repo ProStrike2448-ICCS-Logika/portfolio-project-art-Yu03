@@ -1,0 +1,20 @@
+{% extends "../base.html" %}
+{% block title %}{% if object %}Редагування групи{% else %}Нова група{% endif %} · ETelegram{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 mb-3">{% if object %}Редагування групи{% else %}Нова група{% endif %}</h1>
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {% include "partials/form_fields.html" %}
+          <button class="btn btn-primary">Зберегти</button>
+          <a href="{% if object %}{% url 'social:group_detail' object.pk %}{% else %}{% url 'social:group_list' %}{% endif %}" class="btn btn-link">Скасувати</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
