@@ -31,17 +31,12 @@ def is_group_staff(user, group):
 
 
 def can_moderate_post(user, post):
-    """Автор, адмін сайту або (для поста в групі) модератор/адмін групи."""
     if user == post.author or user.is_site_admin:
         return True
     return bool(post.group and is_group_staff(user, post.group))
 
 
-# ───────────── Публікації ─────────────
-
 class PostCreateView(LoginRequiredMixin, CreateView):
-    """Пост у профілі або (якщо в URL є group_id) у групі."""
-
     form_class = PostForm
     template_name = "social/post_form.html"
 
@@ -119,7 +114,7 @@ class PostDeleteView(LoginRequiredMixin, View):
         messages.info(request, "Публікацію видалено.")
         if group:
             return redirect("social:group_detail", pk=group.pk)
-        return redirect("home:index")
+        return redirect("eTelegram:index")
 
 
 class PostLikeView(LoginRequiredMixin, View):
@@ -185,9 +180,6 @@ class PostShareView(LoginRequiredMixin, View):
         messages.success(request, "Публікацією поділилися.")
         return redirect("social:post_detail", pk=pk)
 
-
-# ───────────── Групи ─────────────
-
 class GroupListView(ListView):
     template_name = "social/group_list.html"
     context_object_name = "groups"
@@ -252,6 +244,7 @@ class GroupDetailView(DetailView):
             group.posts.select_related("author", "group")
             .prefetch_related("media")
             .annotate(likes_count=Count("likes", distinct=True), comments_count=Count("comments", distinct=True))
+            .order_by("-created_at", "-id")
         )
         page = Paginator(posts, 10).get_page(self.request.GET.get("page"))
 
@@ -363,7 +356,6 @@ class GroupMembersView(DetailView):
 
 
 class MemberActionView(LoginRequiredMixin, View):
-    """POST action = kick | ban | unban | promote | demote."""
 
     http_method_names = ["post"]
 
@@ -379,7 +371,6 @@ class MemberActionView(LoginRequiredMixin, View):
             messages.error(request, "Цю дію не можна виконати над цим учасником.")
             return redirect("social:group_members", pk=group_pk)
 
-        # модератор керує лише звичайними учасниками й не змінює ролі
         if not is_group_admin(request.user, group) and (
             target.role != Role.MEMBER or action in ("promote", "demote")
         ):
@@ -402,11 +393,8 @@ class MemberActionView(LoginRequiredMixin, View):
         return redirect("social:group_members", pk=group_pk)
 
 
-# ───────────── Відгуки ─────────────
-
 class ReviewPostView(LoginRequiredMixin, View):
     http_method_names = ["post"]
-
     def post(self, request, pk):
         post = get_object_or_404(Post, pk=pk)
         form = ReviewForm(request.POST)
@@ -422,7 +410,6 @@ class ReviewPostView(LoginRequiredMixin, View):
 
 class ReviewGroupView(LoginRequiredMixin, View):
     http_method_names = ["post"]
-
     def post(self, request, pk):
         group = get_object_or_404(Group, pk=pk)
         form = ReviewForm(request.POST)
@@ -437,10 +424,7 @@ class ReviewGroupView(LoginRequiredMixin, View):
 
 
 class ReviewDeleteView(LoginRequiredMixin, View):
-    """Видалити відгук може автор або адміністратор сайту (модерація)."""
-
     http_method_names = ["post"]
-
     def post(self, request, pk):
         review = get_object_or_404(Review, pk=pk)
         if request.user != review.author and not request.user.is_site_admin:

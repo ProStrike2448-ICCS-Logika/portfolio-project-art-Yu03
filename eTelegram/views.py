@@ -6,18 +6,14 @@ from django.views.generic import ListView
 
 from social.models import Group, GroupMembership, Like, Post
 from custom_auth.models import Follow, Friendship, User
-from . import models
 
 
 class IndexView(ListView):
-    
-
     template_name = "home/home.html"
     context_object_name = "posts"
     paginate_by = 10
 
     def get_template_names(self):
-       
         if self.request.headers.get("x-requested-with") == "XMLHttpRequest":
             return ["home/_feed_items.html"]
         return super().get_template_names()
@@ -32,12 +28,11 @@ class IndexView(ListView):
             Post.objects.select_related("author", "group")
             .prefetch_related("media")
             .annotate(likes_count=Count("likes", distinct=True), comments_count=Count("comments", distinct=True))
+            .order_by("-created_at", "-id")
         )
         me = self.request.user
         if not me.is_authenticated:
             return posts.filter(group__isnull=True)
-
-        
         author_ids = {me.id}
         for f in Friendship.objects.filter(Q(from_user=me) | Q(to_user=me), status=Friendship.Status.ACCEPTED):
             author_ids.update((f.from_user_id, f.to_user_id))
@@ -73,9 +68,3 @@ class IndexView(ListView):
             .order_by("-likes_count", "-created_at")[:5]
         )
         return context
-    
-    
-    
-
-    
-    

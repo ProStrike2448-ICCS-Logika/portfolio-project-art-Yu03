@@ -51,6 +51,7 @@ class ProfileView(DetailView):
                 likes_count=Count("likes", distinct=True),
                 comments_count=Count("comments", distinct=True),
             )
+            .order_by("-created_at", "-id")
         )
         page = Paginator(posts, 10).get_page(self.request.GET.get("page"))
 
@@ -69,7 +70,7 @@ class ProfileView(DetailView):
         context.update(
             posts=page,
             liked_ids=liked_ids,
-            friendship=friendship,  
+            friendship=friendship,
             is_following=is_following,
             friends_count=Friendship.objects.filter(
                 Q(from_user=profile_user) | Q(to_user=profile_user), status=Friendship.Status.ACCEPTED
@@ -126,8 +127,6 @@ class UserListView(ListView):
         context["q"] = self.request.GET.get("q", "")
         return context
 
-
-
 class FriendsView(LoginRequiredMixin, TemplateView):
     template_name = "users/friends.html"
 
@@ -182,7 +181,6 @@ class FriendAcceptView(LoginRequiredMixin, View):
 
 
 class FriendDeleteView(LoginRequiredMixin, View):
-
     http_method_names = ["post"]
 
     def post(self, request, pk):
@@ -190,8 +188,6 @@ class FriendDeleteView(LoginRequiredMixin, View):
         fr.delete()
         messages.info(request, "Готово.")
         return redirect("friends")
-
-
 
 class FollowView(LoginRequiredMixin, View):
     http_method_names = ["post"]
