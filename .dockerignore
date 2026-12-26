@@ -1,0 +1,17 @@
+.venv/
+.vscode/
+.idea/
+.env
+
+*.db
+*.sqlite3
+
+.DS_Store
+_MACOSX/
+
+*.zip
+__pycache__/
+*.py[cod]
+media/
+DockerFile*
+.dockerignore
